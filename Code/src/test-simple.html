@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Simple Test</title>
+  <style>
+    body {
+      padding: 20px;
+      font-family: sans-serif;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      margin: 10px 0;
+      display: block;
+      width: 100%;
+    }
+    #status {
+      margin: 10px 0;
+      padding: 10px;
+      background: #f0f0f0;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple Plugin Test</h1>
+  <div id="status">Ready</div>
+  <button id="testBtn">Test: Create Rectangle</button>
+
+  <script>
+    console.log('[SIMPLE] Script loaded');
+    
+    const statusDiv = document.getElementById('status');
+    const testBtn = document.getElementById('testBtn');
+    
+    if (!testBtn || !statusDiv) {
+      console.error('[SIMPLE] Elements not found!');
+    } else {
+      console.log('[SIMPLE] Elements found');
+      
+      testBtn.addEventListener('click', function() {
+        console.log('[SIMPLE] Button clicked!');
+        statusDiv.textContent = 'Sending message...';
+        statusDiv.style.background = '#fff3cd';
+        
+        try {
+          console.log('[SIMPLE] parent:', parent);
+          console.log('[SIMPLE] typeof parent.postMessage:', typeof parent.postMessage);
+          
+          parent.postMessage({ 
+            pluginMessage: { 
+              type: 'test-create-rect' 
+            } 
+          }, '*');
+          
+          console.log('[SIMPLE] Message sent');
+          statusDiv.textContent = 'Message sent! Check console.';
+          statusDiv.style.background = '#d4edda';
+        } catch (error) {
+          console.error('[SIMPLE] Error:', error);
+          statusDiv.textContent = 'Error: ' + error.message;
+          statusDiv.style.background = '#f8d7da';
+        }
+      });
+      
+      console.log('[SIMPLE] Event listener attached');
+      
+      // Test message handler
+      window.onmessage = function(event) {
+        console.log('[SIMPLE] Received message:', event);
+        console.log('[SIMPLE] event.data:', event.data);
+        
+        if (event.data && event.data.pluginMessage) {
+          const msg = event.data.pluginMessage;
+          console.log('[SIMPLE] Plugin message:', msg);
+          statusDiv.textContent = 'Received: ' + (msg.message || msg.type);
+          statusDiv.style.background = '#d4edda';
+        }
+      };
+      
+      console.log('[SIMPLE] Message handler set up');
+    }
+  </script>
+</body>
+</html>
+
